@@ -182,8 +182,11 @@ internal sealed class OmdbClient : IDisposable
         finally { _gate.Release(); }
     }
 
-    /// <summary>OMDb's daily allowance renews at 00:00 UTC: how long until then (the queue holds the item that long, and carries on with the rest).</summary>
-    private static TimeSpan UntilDailyReset() => DateTime.UtcNow.Date.AddDays(1) - DateTime.UtcNow;
+    /// <summary>
+    /// OMDb's daily allowance renews at 00:00 UTC: how long until then (the queue holds the item that long, and carries on with the rest).
+    /// Two minutes past, so a counter that flips a moment late does not refuse the first try and cost a whole further day.
+    /// </summary>
+    private static TimeSpan UntilDailyReset() => DateTime.UtcNow.Date.AddDays(1) + TimeSpan.FromMinutes(2) - DateTime.UtcNow;
 
     /// <summary>
     /// Says how long the provider asked clients to wait, on the exception, under the key Chronicle's queue reads
